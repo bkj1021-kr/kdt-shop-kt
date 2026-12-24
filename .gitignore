@@ -43,3 +43,9 @@ bin/
 
 ### Mac OS ###
 .DS_Store
+
+### 개인 설정 ###
+.kotlin/
+.env
+http-client.private.env.json
+application.yaml

@@ -1,0 +1,10 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:kdt-shop-test;MODE=MySQL
+    username: sa
+    password: ""
+  jpa:
+    hibernate:
+      # 테스트용 DB에서만 테이블을 만들고 테스트 실행을 마치면 정리한다.
+      ddl-auto: create-drop
+    show-sql: false
