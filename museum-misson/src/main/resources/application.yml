@@ -1,0 +1,16 @@
+spring:
+  application:
+    name: museum-mission
+  datasource:
+    # 본문과 같은 MySQL 서버의 과제용 DB만 사용한다.
+    url: jdbc:mysql://127.0.0.1:3306/kdt_museum?allowPublicKeyRetrieval=true&sslMode=DISABLED
+    username: root
+    password: kdtpass
+  jpa:
+    hibernate:
+      # setup.sql로 준비한 테이블을 사용한다.
+      ddl-auto: none
+    show-sql: true
+server:
+  address: 127.0.0.1
+  port: 8082

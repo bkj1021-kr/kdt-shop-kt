@@ -1,0 +1,33 @@
+spring:
+  application:
+    name: kdt-shop-kt
+  datasource:
+    # 02차시에서 준비한 로컬 MySQL에 접속한다.
+    url: jdbc:mysql://127.0.0.1:3306/kdt-spring?allowPublicKeyRetrieval=true&sslMode=DISABLED
+    username: root
+    password: kdtpass
+  jpa:
+    hibernate:
+      # 자바 프로젝트에서 쓰던 테이블을 유지한다.
+      ddl-auto: none
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+  data:
+    redis:
+      host: 127.0.0.1
+      port: 6379
+    http:
+      clients:
+        connect-timeout: 3s
+        read-timeout: 5s
+  # 외부 API 연결과 응답을 기다리는 최대 시간이다. data가 아니라 spring 바로 아래에 둔다.
+  http:
+    clients:
+      connect-timeout: 3s
+      read-timeout: 5s
+
+shop:
+  outside:
+    base-url: https://jsonplaceholder.typicode.com
