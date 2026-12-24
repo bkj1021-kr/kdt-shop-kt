@@ -70,6 +70,10 @@ class PostApiControllerTest {
         mockMvc.perform(get("/api/v1/posts").param("page", "2").param("size", "10000"))
             .andExpect(status().isOk)
             .andExpect(jsonPath("$.size").value(100))
+        val captor = argumentCaptor<Pageable>()
+        verify(postService).list(captor.capture())
+        assertEquals(2, captor.firstValue.pageNumber)
+        assertEquals(100, captor.firstValue.pageSize)
     }
 
     @Test
