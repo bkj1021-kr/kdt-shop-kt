@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>박물관 전시 안내</title>
+  <style>
+    /* 색상은 변수로 정의해 화면 전체의 밝은/어두운 테마를 함께 바꾼다. */
+    :root {
+      color-scheme: light dark;
+      --bg: #f9f8f7;
+      --paper: #fff;
+      --fg: #2c2c2b;
+      --muted: #5c5854;
+      --line: #e6e5e3;
+      --edge: #827e78;
+      --action: #195ca3;
+      --on-action: #fff;
+      --focus: #195ca3;
+      --good: #226645;
+      --error: #aa2a23;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #191919;
+        --paper: #232323;
+        --fg: #fff;
+        --muted: #c9c5c0;
+        --line: #454545;
+        --edge: #92908b;
+        --action: #a7d0ff;
+        --on-action: #172a40;
+        --focus: #a7d0ff;
+        --good: #9ddbb5;
+        --error: #ffb1ab;
+      }
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font: 16px/1.5 system-ui, sans-serif;
+    }
+    main {
+      max-width: 960px;
+      margin: auto;
+      padding: 40px 24px;
+    }
+    h1 {
+      margin: 4px 0 8px;
+      font-size: clamp(2rem, 5vw, 2.5rem);
+      line-height: 1.2;
+    }
+    h2 {
+      margin: 0;
+      font-size: 1.25rem;
+    }
+    p {
+      margin: 0;
+    }
+    .eyebrow {
+      color: var(--muted);
+      font-size: .875rem;
+      font-weight: 700;
+      letter-spacing: .08em;
+    }
+    .muted, small {
+      color: var(--muted);
+    }
+    /* 화면이 넓으면 목록과 등록 폼을 두 열로 배치한다. */
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 16px;
+      margin-top: 28px;
+    }
+    section {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 16px;
+      justify-content: space-between;
+    }
+    label {
+      display: block;
+      font-weight: 650;
+      margin-top: 16px;
+    }
+    small {
+      font-size: .875rem;
+    }
+    input, textarea, button {
+      font: inherit;
+      min-height: 44px;
+      border-radius: 8px;
+    }
+    input, textarea {
+      display: block;
+      width: 100%;
+      margin-top: 4px;
+      padding: 8px 12px;
+      border: 1px solid var(--edge);
+      color: var(--fg);
+      background: var(--paper);
+    }
+    textarea {
+      resize: vertical;
+    }
+    button {
+      padding: 8px 14px;
+      border: 1px solid var(--action);
+      background: var(--action);
+      color: var(--on-action);
+      font-weight: 650;
+      cursor: pointer;
+    }
+    button:disabled {
+      cursor: wait;
+      opacity: .7;
+    }
+    .secondary {
+      border-color: var(--edge);
+      color: var(--fg);
+      background: var(--paper);
+    }
+    :is(input, textarea, button):focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 3px;
+    }
+    ul {
+      list-style: none;
+      padding: 0;
+      margin: 8px 0 0;
+    }
+    li {
+      border-top: 1px solid var(--line);
+      padding: 10px 0;
+    }
+    li strong, li small {
+      display: block;
+      overflow-wrap: anywhere;
+    }
+    form button, .status {
+      margin-top: 12px;
+    }
+    .status {
+      min-height: 1.5em;
+      overflow-wrap: anywhere;
+    }
+    [data-tone="good"] {
+      color: var(--good);
+    }
+    [data-tone="error"] {
+      color: var(--error);
+    }
+    /* 좁은 화면에서는 목록과 입력 폼이 겹치지 않도록 한 열로 배치한다. */
+    @media (max-width: 680px) {
+      main {
+        padding: 28px 16px;
+      }
+      .grid {
+        grid-template-columns: minmax(0, 1fr);
+        margin-top: 20px;
+      }
+      section {
+        padding: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <p class="eyebrow">MUSEUM MISSION · 07</p>
+      <h1>박물관 전시 안내</h1>
+      <p class="muted">전시 목록을 확인하고 본관 전시실에 새 전시를 등록합니다.</p>
+    </header>
+    <div class="grid">
+      <section aria-labelledby="list-title">
+        <div class="section-head">
+          <h2 id="list-title">전시 목록</h2>
+          <button id="reload" class="secondary" type="button">다시 읽기</button>
+        </div>
+        <p id="list-status" class="status muted" role="status"></p>
+        <!-- 서버에서 받은 목록 항목을 JavaScript로 추가하는 위치다. -->
+        <ul id="exhibits" aria-label="전시 이름순 첫 페이지"></ul>
+      </section>
+      <section aria-labelledby="form-title">
+        <h2 id="form-title">새 전시 등록</h2>
+        <!-- required와 maxlength는 브라우저에서 기본 입력을 검사하는 속성이다. -->
+        <form id="create">
+          <label for="name">전시명 <small>(최대 40자)</small></label>
+          <input id="name" name="name" required maxlength="40">
+          <label for="description">설명 <small>(최대 160자)</small></label>
+          <textarea id="description" name="description" rows="3" required maxlength="160"></textarea>
+          <button id="save" type="submit">전시 등록</button>
+        </form>
+        <p id="save-status" class="status" role="status"></p>
+        <p class="muted">마지막 등록 ID: <b id="last-id">—</b></p>
+      </section>
+    </div>
+  </main>
+  <script>
+    // 화면 서버는 8001, JSON을 제공하는 과제 서버는 8082다.
+    const api = 'http://127.0.0.1:8082/api/v1/exhibits';
+    // HTML에 선언한 id로 요소를 찾아 목록과 안내 문구를 수정할 때 사용한다.
+    const byId = id => document.getElementById(id);
+    const form = byId('create');
+    const list = byId('exhibits');
+    const listStatus = byId('list-status');
+    const saveStatus = byId('save-status');
+    const reload = byId('reload');
+    const save = byId('save');
+    // 목록 요청마다 번호를 올려 늦게 도착한 이전 응답이 최신 화면을 덮지 않게 한다.
+    let listVersion = 0;
+
+    // fetch는 서버의 400·404 응답도 응답 객체로 반환하므로 성공 여부를 판단한다.
+    async function readJson(response) {
+      // 응답 본문이 JSON이 아니거나 비어 있다면 null로 처리한다.
+      const data = await response.json().catch(() => null);
+      if (!response.ok || data === null) {
+        throw new Error(data?.code ? `${data.code}: ${data.message}` : `HTTP ${response.status}`);
+      }
+      return data;
+    }
+
+    // 서버에 연결하지 못했을 때와 서버가 반환한 오류 메시지를 구분해 보여 준다.
+    function errorText(error) {
+      return error instanceof TypeError ? '과제 서버(8082)와 화면 주소(8001)를 확인해 주세요.' : error.message;
+    }
+
+    async function loadList() {
+      // 이번 요청 번호를 보관하고 중복 클릭을 막기 위해 새로고침 버튼을 잠근다.
+      const version = ++listVersion;
+      reload.disabled = true;
+      listStatus.dataset.tone = '';
+      listStatus.textContent = '목록을 불러오는 중입니다.';
+      try {
+        // 기본 목록 API의 첫 페이지를 고정된 크기 5로 요청한다.
+        const page = await readJson(await fetch(`${api}?page=0&size=5`));
+        // 더 최신 요청이 시작되었다면 이번 응답은 화면에 반영하지 않는다.
+        if (version !== listVersion) return;
+        list.replaceChildren(...page.content.map(exhibit => {
+          const item = document.createElement('li');
+          const name = document.createElement('strong');
+          const meta = document.createElement('small');
+          // 전시명은 HTML이 아니라 텍스트로 표시한다.
+          name.textContent = exhibit.name;
+          meta.textContent = `ID ${exhibit.id} · ${exhibit.hallCode}`;
+          item.append(name, meta);
+          return item;
+        }));
+        // 화면에 보이는 항목 수와 DB 전체 조회 건수는 다를 수 있다.
+        listStatus.textContent = page.totalElements === 0
+          ? '등록된 전시가 없습니다.' : `전체 ${page.totalElements}건 · 전시명순 첫 페이지`;
+      } catch (error) {
+        if (version !== listVersion) return;
+        list.replaceChildren();
+        listStatus.dataset.tone = 'error';
+        listStatus.textContent = `목록을 읽지 못했습니다. ${errorText(error)}`;
+      } finally {
+        // 가장 최근에 시작한 요청이 끝났을 때만 버튼을 다시 사용할 수 있게 한다.
+        if (version === listVersion) reload.disabled = false;
+      }
+    }
+
+    form.addEventListener('submit', async event => {
+      // 폼 제출 시 기본 페이지 이동을 막고 JavaScript로 JSON 요청을 전송한다.
+      event.preventDefault();
+      // name 속성에 대응하는 입력값을 읽는다. 앞뒤 공백은 그대로 전송한다.
+      const fields = new FormData(form);
+      save.disabled = true;
+      saveStatus.dataset.tone = '';
+      saveStatus.textContent = '전시를 등록하는 중입니다.';
+      try {
+        // HTML을 제공하는 서버와 API 서버의 출처가 달라 CORS 허용 설정이 필요하다.
+        const response = await fetch(api, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name: fields.get('name'), description: fields.get('description') }),
+        });
+        // POST 응답을 먼저 검사한다. 400이면 예외가 발생해 초기화와 재조회 줄까지 가지 않는다.
+        const created = await readJson(response);
+        // 서버가 발급한 전시 ID를 기억해 시연 후 같은 전시를 정확히 조회·삭제할 수 있게 한다.
+        byId('last-id').textContent = created.id;
+        saveStatus.dataset.tone = 'good';
+        saveStatus.textContent = '전시를 등록했습니다.';
+        // 성공 응답을 받았을 때만 입력란을 비우고 목록을 갱신한다.
+        form.reset();
+        await loadList();
+      } catch (error) {
+        // 실패한 등록의 입력을 유지해 사용자가 수정 후 다시 보낼 수 있게 한다.
+        saveStatus.dataset.tone = 'error';
+        saveStatus.textContent = `등록 실패 · ${errorText(error)}`;
+      } finally {
+        save.disabled = false;
+      }
+    });
+
+    // 화면이 처음 열릴 때와 다시 읽기 버튼을 누를 때 같은 조회 함수를 사용한다.
+    reload.addEventListener('click', loadList);
+    loadList();
+  </script>
+</body>
+</html>
