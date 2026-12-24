@@ -62,6 +62,17 @@ class PostApiControllerTest {
     }
 
     @Test
+    fun oversizedPageIsCappedAt100() {
+        given(postService.list(any<Pageable>())).willReturn(
+            PostPageResponse(arrayListOf(), 2, 100, 0),
+        )
+
+        mockMvc.perform(get("/api/v1/posts").param("page", "2").param("size", "10000"))
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.size").value(100))
+    }
+
+    @Test
     // URL의 abc를 Long으로 읽을 수 없어 MVC가 서비스 호출 전에 400을 반환한다.
     fun nonNumericIdIsRejectedBeforeService() {
         mockMvc.perform(get("/api/v1/posts/abc")).andExpect(status().isBadRequest)
